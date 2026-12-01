@@ -18,6 +18,9 @@ def compute_ece(y_true, y_prob, n_bins=10):
 
     bin_edges = np.linspace(0.0, 1.0, n_bins + 1)
     bin_indices = np.digitize(y_prob, bin_edges, right=True) - 1
+    # right=True puts a confidence of exactly 0.0 at index -1, outside every
+    # bin; keep it in the first bin so it still counts toward the ECE.
+    bin_indices = np.clip(bin_indices, 0, n_bins - 1)
 
     ece = 0.0
     n = len(y_true)
